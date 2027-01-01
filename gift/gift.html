@@ -1,0 +1,1427 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>给阿帽的新年礼物</title>
+<style>
+  :root {
+    --bg: #f3eee4;
+    --paper: #fdfaf4;
+    --ink: #2a2622;
+    --ink-soft: #6e685f;
+    --ink-faint: #a89f92;
+    --line: rgba(42, 38, 34, 0.10);
+    --line-strong: rgba(42, 38, 34, 0.42);
+    --gold: #b08d57;
+    --seal: #9c4a3f;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "PingFang SC", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(42, 38, 34, 0.07) 100%);
+    z-index: 4;
+  }
+
+  #starField {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+  }
+
+  .music-wrap {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 160;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  #musicBtn {
+    background: rgba(253, 250, 244, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    padding: 7px 15px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    letter-spacing: 2px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  #musicBtn:hover { background: #fff; }
+
+  #musicTip {
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  #musicTip.show { opacity: 1; transform: translateY(0); }
+
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    padding: 20px;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s;
+  }
+
+  #intro.leaving {
+    opacity: 0;
+    transform: translateY(-16px);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-title {
+    font-size: clamp(16px, 3.8vw, 19px);
+    font-weight: normal;
+    letter-spacing: 8px;
+    color: var(--ink);
+    text-indent: 8px;
+    position: relative;
+    padding-top: 22px;
+  }
+
+  .intro-title::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 1px;
+    background: var(--ink-faint);
+  }
+
+  .envelope {
+    width: min(300px, 74vw);
+    aspect-ratio: 340 / 240;
+    cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    filter: drop-shadow(0 26px 48px rgba(42, 38, 34, 0.16));
+  }
+
+  .envelope:hover { transform: translateY(-7px); }
+
+  .envelope.opening {
+    transform: translateY(-46px) scale(0.88);
+    opacity: 0;
+    transition: transform 0.65s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.55s ease;
+  }
+
+  .envelope svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .envelope .env-flap {
+    transform-box: view-box;
+    transform-origin: 170px 56px;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.45s ease;
+  }
+
+  .envelope.opening .env-flap {
+    transform: scaleY(0.12);
+    opacity: 0.25;
+  }
+
+  .envelope .seal {
+    transform-box: view-box;
+    transform-origin: 170px 148px;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.45s ease;
+  }
+
+  .envelope.opening .seal {
+    transform: scale(0.25) rotate(75deg);
+    opacity: 0;
+  }
+
+  .hint-text {
+    font-size: 11.5px;
+    letter-spacing: 4px;
+    color: var(--ink-faint);
+    text-indent: 4px;
+    animation: hintPulse 2.8s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  #letterStage {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.65s ease, visibility 0.65s;
+  }
+
+  #letterStage.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  #letterStage.leaving {
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+  }
+
+  .paper-pile {
+    position: relative;
+    width: min(520px, 90vw);
+    height: min(70dvh, 580px);
+  }
+
+  .letter-card {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    border: 1px solid rgba(42, 38, 34, 0.22);
+    box-shadow: 0 26px 64px rgba(42, 38, 34, 0.09), 0 1px 3px rgba(42, 38, 34, 0.05);
+    padding: clamp(28px, 5.8vw, 44px) clamp(24px, 5.4vw, 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.54s ease;
+    will-change: transform, opacity;
+  }
+
+  .letter-card::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+
+  .letter-card::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 14px;
+    height: 14px;
+    border-top: 1px solid var(--ink-faint);
+    border-left: 1px solid var(--ink-faint);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .letter-card.sending-back {
+    transform: translate3d(68%, -18px, 0) rotate(5deg) scale(0.95) !important;
+    opacity: 0.1 !important;
+    pointer-events: none;
+  }
+
+  .letter-card.pulling-front {
+    transform: translate3d(-45%, 10px, 0) rotate(-3deg) scale(0.97) !important;
+    opacity: 0.3 !important;
+    pointer-events: none;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    letter-spacing: 2.8px;
+    color: var(--ink-faint);
+    padding-bottom: 15px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-body p {
+    font-size: clamp(14.5px, 3.5vw, 15.3px);
+    line-height: 2.3;
+    letter-spacing: 0.7px;
+    color: var(--ink);
+    text-indent: 2em;
+  }
+
+  .card-sign {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    text-align: right;
+    font-size: 12.5px;
+    line-height: 1.9;
+    letter-spacing: 2.8px;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pile-controls {
+    margin-top: 18px;
+    width: min(520px, 90vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 50;
+  }
+
+  .pile-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ink-btn {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    padding: 8px 17px;
+    border-radius: 2px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .ink-btn:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+
+  .ink-btn.quiet {
+    border-color: var(--line);
+    color: var(--ink-soft);
+    padding: 8px 14px;
+  }
+
+  #surprise {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 18px 16px 24px;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.75s ease, visibility 0.75s;
+  }
+
+  #surprise.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .pillar-box {
+    width: min(450px, 92vw);
+    background: rgba(253, 250, 244, 0.88);
+    border: 1px solid var(--line);
+    padding: 14px 12px;
+    box-shadow: 0 20px 48px rgba(42, 38, 34, 0.07);
+    position: relative;
+  }
+
+  .pillar-box::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+
+  .pillar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    letter-spacing: 2.4px;
+    color: var(--ink-faint);
+    padding: 0 8px 9px;
+    position: relative;
+  }
+
+  .cylinder-window {
+    position: relative;
+    width: 100%;
+    height: clamp(168px, 24dvh, 204px);
+    perspective: 1400px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .cylinder-window:active { cursor: grabbing; }
+
+  .cylinder-spindle {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, transparent, rgba(42, 38, 34, 0.10) 20%, rgba(42, 38, 34, 0.10) 80%, transparent);
+    pointer-events: none;
+  }
+
+  .cylinder-drum {
+    position: relative;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .cylinder-drum.manual-drag { transition: none; }
+
+  .drum-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin-left: calc(var(--card-w, 96px) / -2);
+    margin-top: calc(var(--card-h, 124px) / -2);
+    width: var(--card-w, 96px);
+    height: var(--card-h, 124px);
+    background: #fffdf9;
+    border: 1px solid rgba(42, 38, 34, 0.28);
+    box-shadow: 0 12px 26px rgba(42, 38, 34, 0.09);
+    padding: 5px 5px 19px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .drum-panel img {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    display: block;
+  }
+
+  .drum-panel figcaption {
+    margin-top: 4px;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+
+  .pillar-btns {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+  }
+
+  .inspect-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 6px 17px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    letter-spacing: 2.2px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .inspect-btn:hover { opacity: 0.86; transform: translateY(-1px); }
+
+  #newYear {
+    font-size: clamp(30px, 7vw, 46px);
+    font-weight: normal;
+    letter-spacing: clamp(10px, 2.8vw, 16px);
+    min-height: 1.35em;
+    color: var(--ink);
+    text-indent: clamp(10px, 2.8vw, 16px);
+  }
+
+  .ny-glyph {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .ny-glyph.show { opacity: 1; transform: translateY(0); }
+
+  #photoLightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(25, 23, 20, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+  }
+
+  #photoLightbox.open { opacity: 1; visibility: visible; }
+
+  .lightbox-card {
+    width: min(520px, 94vw);
+    max-height: 86dvh;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    padding: 16px 16px 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lightbox-img-wrap {
+    width: 100%;
+    max-height: 58dvh;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox-img-wrap img {
+    width: 100%;
+    max-height: 58dvh;
+    object-fit: contain;
+    display: block;
+  }
+
+  .lightbox-caption {
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .lightbox-note {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .lightbox-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starField" aria-hidden="true"></canvas>
+
+<div class="music-wrap">
+  <button id="musicBtn" type="button">播放音乐</button>
+  <div id="musicTip">轻点开启温柔旋律</div>
+</div>
+
+<audio id="bgm" loop preload="auto">
+  <!-- <source src="music.mp3" type="audio/mpeg" /> -->
+</audio>
+
+<section id="intro">
+  <h1 class="intro-title">给阿帽的小礼物</h1>
+
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="点击打开信封">
+    <svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdfaf4"/>
+          <stop offset="1" stop-color="#f4eee2"/>
+        </linearGradient>
+        <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#faf5eb"/>
+          <stop offset="1" stop-color="#ece3d4"/>
+        </linearGradient>
+      </defs>
+
+      <rect x="20" y="56" width="300" height="164" fill="url(#envBody)" stroke="#3f3830" stroke-width="1.2"/>
+      <path d="M 20 220 L 170 140 L 320 220" fill="none" stroke="#3f3830" stroke-width="0.9" opacity="0.22"/>
+
+      <g class="env-flap">
+        <path d="M 20 56 L 170 148 L 320 56 Z" fill="url(#envFlap)" stroke="#3f3830" stroke-width="1.2" stroke-linejoin="round"/>
+      </g>
+
+      <g class="seal">
+        <circle cx="170" cy="148" r="22" fill="#9c4a3f"/>
+        <circle cx="170" cy="148" r="17" fill="none" stroke="#fdfaf4" stroke-width="0.8" opacity="0.4"/>
+        <text x="170" y="154" text-anchor="middle" font-size="15" font-family="Songti SC, serif" fill="#fdfaf4">帽</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hint-text">点击信封打开</div>
+</section>
+
+<section id="letterStage" aria-live="polite">
+  <div class="paper-pile" id="paperPile"></div>
+
+  <div class="pile-controls">
+    <div class="pile-btn-group">
+      <button class="ink-btn" id="sendToBackBtn" type="button">这张放到后面 →</button>
+      <button class="ink-btn quiet" id="bringBackBtn" type="button">← 拿回上一张</button>
+    </div>
+    <button class="ink-btn quiet" id="goEndingBtn" type="button">去看回忆与结尾</button>
+  </div>
+</section>
+
+<section id="surprise">
+  <div class="pillar-box" id="pillarBox">
+    <div class="pillar-top">
+      <span>回忆转柱</span>
+      <span id="spinStatus">自动缓缓转动中 · 12 / 31</span>
+    </div>
+
+    <div class="cylinder-window" id="cylinderWindow">
+      <div class="cylinder-spindle"></div>
+      <div class="cylinder-drum" id="cylinderDrum"></div>
+    </div>
+
+    <div class="pillar-btns">
+      <button class="ink-btn quiet" id="spinLeftBtn" type="button">← 转左</button>
+      <button class="inspect-btn" id="inspectPhotoBtn" type="button">点开仔细查看</button>
+      <button class="ink-btn quiet" id="spinRightBtn" type="button">转右 →</button>
+    </div>
+  </div>
+
+  <h2 id="newYear" aria-label="新年快乐"></h2>
+  <button class="ink-btn" id="againBtn" type="button">再看一遍</button>
+</section>
+
+<div id="photoLightbox" role="dialog" aria-modal="true" aria-label="回忆照片详情">
+  <div class="lightbox-card">
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-note" id="lightboxNote"></div>
+    <div class="lightbox-bar">
+      <button class="ink-btn quiet" id="lbPrevBtn" type="button">← 上一张</button>
+      <button class="ink-btn" id="lbCloseBtn" type="button">收起查看</button>
+      <button class="ink-btn quiet" id="lbNextBtn" type="button">下一张 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LETTER_PAGES = [
+    {
+      label: "第一张信纸",
+      paragraphs: [
+        "2026.12.31。",
+        "阿帽，见字如面。",
+        "很抱歉没有赶上国内的跨年时间，在我忙完之后才看到你的消息 ",
+        "我很愧疚 因为我首先想到的是你在进入27年的几分钟前会是怎样等着我",
+        "是不是在那几分钟跨年，眼睁睁看着时间1秒1秒走过去",
+        "是不是在27年到来之前，早就期待过这一天 却没想过我会失约",
+        "越这样想就越觉得违背了最初的承诺，就像我的名字也是一场彻头彻尾的谎言",
+        "不知道我这样想会不会叫你觉着自己被弱化 但那一刻我是有在担心你的 我怕你伤心 是不是有点自作多情？",
+        "这算不算一种常觉亏欠",
+        "不知道按我这边的时间跨年 算不算一种弥补"
+      ],
+      sign: "新岁初晴"
+    },
+    {
+      label: "第二张信纸",
+      paragraphs: [
+        "今天我也喝了酒。说不定今天我也会畅所欲言呢？",
+        "其实我很想说你为什么要脾气这么好呢 等不到的亦或者辜负你的人不是早就该撒手了么?",
+        "为什么要耐心等我一个又一个小时，甚至不要我拿出谦卑的姿态",
+        "真奇怪 我是不是该怪你太执着",
+        "为什么我要怪你呢 因为我觉得我辜负执着的你是一种伤害",
+        "所以我不想你执着 不想你受伤害 尤其是不要被我 即便我是无意的",
+        "可能是我过于珍视你了吧"
+      ],
+      sign: "致 · 阿帽"
+    },
+    {
+      label: "第三张信纸",
+      paragraphs: [
+        "我记得上次见你 你叫我再写封信",
+        "也许现在也算我给你的信了吧",
+        "不过这次信要比以往精美的多,至少不只是文字了",
+        "这样的话，我的信就算你要拿给别人欣赏，也算拿得出手",
+        "我一直记得你呢 这个跨年礼物很早也开始准备了(虽然有点单调)",
+        "其实我可能比你更能忍吧？",
+        "在时间到来之前,一个有关惊喜的字我都不会说出口的",
+        "总之 希望你收到这个礼物的时候能被吓一跳",
+        "这样的话，不论别人送怎样相似的礼物，你都会记住我是第一个"
+      ],
+      sign: "岁岁平安"
+    },
+    {
+      label: "第四张信纸",
+      paragraphs: [
+        "这一年过的真快,总觉得昨天才认识你",
+        "又总觉得很早就熟悉你",
+        "我们认识了多久？半年?四个月? 我不太清楚了",
+        "可能明天我清醒了才能好好算算",
+        "直到今天依然觉着认识你又不认识你可能是我总想刨根问底 所以才一直觉得不够懂你",
+        "那么27年要从哪里认识你呢？"
+      ],
+      sign: "要开心啊"
+    },
+    {
+      label: "第五张信纸",
+      paragraphs: [
+        "阿帽 辛苦你了",
+        "你是很有耐心的人 尽管我不觉着你是那种异常有耐性的人",
+        "可事实是你总是在我这里放宽容",
+        "其实你比我更信守承诺",
+        "你说好要跟着我 就不撒手.",
+        "我去哪 你就去哪 我要走 你就要走",
+        "不累么?",
+        "也许是因为这些你的坚持 我才总会有些多余的想法",
+        "我怕我帮不到你 更怕难过 我怕你某次也被我辜负",
+        "所以才想你变成世俗意义的那种好亦或者那种独立",
+        "就好像如果我教会你强大 你就不再受制于任何",
+        "可也许这不是你想要的呢？"
+      ],
+      sign: "27年可能也要麻烦你了"
+    },
+    {
+      label: "最后一张信纸",
+      paragraphs: [
+        "明年见啊",
+        "后面还有一截回忆相册呢，挑一张你想看的点开仔细看看吧。"
+      ],
+      sign: "归溯"
+    }
+  ];
+
+  function buildMemoryCardSvg(numStr, subtitle) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+      <rect width="480" height="360" fill="#f7f1e5"/>
+      <rect x="18" y="18" width="444" height="324" fill="none" stroke="#2a2622" stroke-width="1.4"/>
+      <text x="240" y="158" text-anchor="middle" font-family="Songti SC, serif" font-size="28" fill="#2a2622">回忆 · ${numStr}</text>
+      <text x="240" y="204" text-anchor="middle" font-family="Songti SC, serif" font-size="15" fill="#6e685f">${subtitle}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  // 已修复：1. 第8张引号；2. 第26张文件名引号；3. 直接用真实文件名作为 src，加载失败自动回退占位图
+  const MEMORY_PHOTOS = [
+    { src: "IMG_6926.JPG", fallback: buildMemoryCardSvg("01", "IMG_6926.JPG"), caption: "第 1 张", note: "幸好那时候我还是陪" },
+    { src: "IMG_6927.JPG", fallback: buildMemoryCardSvg("02", "IMG_6927.JPG"), caption: "第 2 张", note: "那时候你在想什么呢" },
+    { src: "IMG_6928_副本.JPG", fallback: buildMemoryCardSvg("03", "IMG_6928_副本.JPG"), caption: "第 3 张", note: "哪怕是很普通的一天，因为有你也有了不同的意义。" },
+    { src: "IMG_6929.JPG", fallback: buildMemoryCardSvg("04", "IMG_6929.JPG"), caption: "第 4 张", note: "ovo" },
+    { src: "IMG_6930.JPG", fallback: buildMemoryCardSvg("05", "IMG_6930.JPG"), caption: "第 5 张", note: "星星永远发着光" },
+    { src: "IMG_6931.JPG", fallback: buildMemoryCardSvg("06", "IMG_6931.JPG"), caption: "第 6 张", note: "唯一一个在意奖励的你" },
+    { src: "IMG_6932.JPG", fallback: buildMemoryCardSvg("07", "IMG_6932.JPG"), caption: "第 7 张", note: "原来你也叫许诺" },
+    { src: "IMG_6933.JPG", fallback: buildMemoryCardSvg("08", "IMG_6933.JPG"), caption: "第 8 张", note: "当时还不懂你" },
+    { src: "IMG_6934.JPG", fallback: buildMemoryCardSvg("09", "IMG_6934.JPG"), caption: "第 9 张", note: "人会不会害怕孤单" },
+    { src: "IMG_6935.JPG", fallback: buildMemoryCardSvg("10", "IMG_6935.JPG"), caption: "第 10 张", note: "我保证你也是" },
+    { src: "IMG_6936.JPG", fallback: buildMemoryCardSvg("11", "IMG_6936.JPG"), caption: "第 11 张", note: "原来我的虐恋也有成功的一天" },
+    { src: "IMG_6937.JPG", fallback: buildMemoryCardSvg("12", "IMG_6937.JPG"), caption: "第 12 张", note: "为什么要跟着我" },
+    { src: "IMG_6938.JPG", fallback: buildMemoryCardSvg("13", "IMG_6938.JPG"), caption: "第 13 张", note: "时间可不可以慢一点" },
+    { src: "IMG_6939.JPG", fallback: buildMemoryCardSvg("14", "IMG_6939.JPG"), caption: "第 14 张", note: "多愁善感" },
+    { src: "IMG_6940.JPG", fallback: buildMemoryCardSvg("15", "IMG_6940.JPG"), caption: "第 15 张", note: "第72000秒" },
+    { src: "IMG_6942.JPG", fallback: buildMemoryCardSvg("16", "IMG_6942.JPG"), caption: "第 16 张", note: "淡淡的 顺顺的" },
+    { src: "IMG_6943.JPG", fallback: buildMemoryCardSvg("17", "IMG_6943.JPG"), caption: "第 17 张", note: "夏天吃一万个雪糕" },
+    { src: "IMG_6944.JPG", fallback: buildMemoryCardSvg("18", "IMG_6944.JPG"), caption: "第 18 张", note: "怎么可以被爱" },
+    { src: "IMG_6945.JPG", fallback: buildMemoryCardSvg("19", "IMG_6945.JPG"), caption: "第 19 张", note: "先婚后爱么" },
+    { src: "IMG_6946.JPG", fallback: buildMemoryCardSvg("20", "IMG_6946.JPG"), caption: "第 20 张", note: "痛苦和幸福都可以叫人如鲠在喉" },
+    { src: "IMG_6948.JPG", fallback: buildMemoryCardSvg("21", "IMG_6948.JPG"), caption: "第 21 张", note: "担心也是一种爱着" },
+    { src: "IMG_6949.JPG", fallback: buildMemoryCardSvg("22", "IMG_6949.JPG"), caption: "第 22 张", note: "这次是我的如鲠在喉" },
+    { src: "IMG_6950.JPG", fallback: buildMemoryCardSvg("23", "IMG_6950.JPG"), caption: "第 23 张", note: "画的有点丑" },
+    { src: "IMG_6953.JPG", fallback: buildMemoryCardSvg("24", "IMG_6953.JPG"), caption: "第 24 张", note: "maybe tmr" },
+    { src: "IMG_6954.JPG", fallback: buildMemoryCardSvg("25", "IMG_6954.JPG"), caption: "第 25 张", note: "叽里咕噜说啥呢" },
+    { src: "IMG_6955.JPG", fallback: buildMemoryCardSvg("26", "IMG_6955.JPG"), caption: "第 26 张", note: "归溯来了" },
+    { src: "IMG_6956.JPG", fallback: buildMemoryCardSvg("27", "IMG_6956.JPG"), caption: "第 27 张", note: "我可真能写" },
+    { src: "21_1798544212.JPG", fallback: buildMemoryCardSvg("28", "21_1798544212.JPG"), caption: "第 28 张", note: "明年见。" }
+  ];
+
+  const GREETING_TEXT = "2027 新年快乐";
+
+  // 1. 星星掉落
+  (function initStarField() {
+    const canvas = document.getElementById("starField");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, dpr = 1;
+    let stars = [];
+
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makeStar(initial) {
+      const size = 1.6 + Math.random() * 3.4;
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * H : -30,
+        size,
+        speedY: 0.22 + Math.random() * 0.55,
+        speedX: (Math.random() - 0.5) * 0.32,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.016,
+        alpha: 0,
+        maxAlpha: 0.28 + Math.random() * 0.45,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.008 + Math.random() * 0.012,
+        warm: Math.random() < 0.7
+      };
+    }
+
+    function initStars() {
+      const count = W < 640 ? 26 : 44;
+      stars = [];
+      for (let i = 0; i < count; i++) stars.push(makeStar(true));
+    }
+
+    function drawStar(s) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.beginPath();
+      const spikes = 4;
+      const outer = s.size;
+      const inner = s.size * 0.34;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outer : inner;
+        const a = (i * Math.PI) / spikes;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      const color = s.warm ? "232, 196, 128" : "255, 246, 224";
+      ctx.fillStyle = `rgba(${color}, ${s.alpha})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.y += s.speedY;
+        s.x += s.speedX;
+        s.rot += s.rotSpeed;
+        s.twinklePhase += s.twinkleSpeed;
+        const tw = (Math.sin(s.twinklePhase) + 1) / 2;
+        s.alpha = s.maxAlpha * (0.35 + 0.65 * tw);
+        if (s.y > H + 30) stars[i] = makeStar(false);
+        drawStar(s);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    resize();
+    initStars();
+    loop();
+
+    window.addEventListener("resize", () => {
+      resize();
+      initStars();
+    });
+  })();
+
+  // 2. 音乐系统
+  const bgm = document.getElementById("bgm");
+  const musicBtn = document.getElementById("musicBtn");
+  const musicTip = document.getElementById("musicTip");
+
+  class CozySynth {
+    constructor() {
+      this.ctx = null;
+      this.timer = null;
+      this.running = false;
+      this.idx = 0;
+      this.notes = [
+        60, 64, 67, 72, 71, 67, 64, 67,
+        69, 64, 60, 64, 67, 64, 60, 57,
+        65, 60, 57, 60, 64, 60, 57, 53,
+        62, 59, 55, 59, 62, 67, 65, 62
+      ];
+    }
+    midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    pluck(m, dur = 0.85, peak = 0.034) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const hz = this.midiToHz(m);
+      const o1 = this.ctx.createOscillator();
+      const o2 = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      const g2 = this.ctx.createGain();
+      o1.type = "sine";
+      o1.frequency.setValueAtTime(hz, t);
+      o2.type = "triangle";
+      o2.frequency.setValueAtTime(hz * 2, t);
+      g2.gain.setValueAtTime(0.14, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o1.connect(g);
+      o2.connect(g2);
+      g2.connect(g);
+      g.connect(this.ctx.destination);
+      o1.start(t);
+      o2.start(t);
+      o1.stop(t + dur + 0.05);
+      o2.stop(t + dur + 0.05);
+    }
+    start() {
+      if (this.running) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      this.running = true;
+      const step = () => {
+        if (!this.running) return;
+        this.pluck(this.notes[this.idx % this.notes.length], 0.85, 0.034);
+        this.idx++;
+        this.timer = setTimeout(step, 460);
+      };
+      step();
+    }
+    stop() {
+      this.running = false;
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    }
+  }
+
+  const cozySynth = new CozySynth();
+  let synthMode = false;
+  let playingMusic = false;
+
+  function hasCustomMusic() {
+    const attr = bgm.getAttribute("src");
+    const child = bgm.querySelector("source");
+    return Boolean((attr && attr.trim()) || (child && child.getAttribute("src") && child.getAttribute("src").trim()));
+  }
+
+  function refreshMusicBtn(state) {
+    playingMusic = state;
+    musicBtn.textContent = state ? "暂停音乐" : "播放音乐";
+    if (state) musicTip.classList.remove("show");
+  }
+
+  async function ensureMusicPlay() {
+    if (hasCustomMusic() && !synthMode) {
+      try {
+        await bgm.play();
+        refreshMusicBtn(true);
+        return;
+      } catch (_) {
+        synthMode = true;
+      }
+    }
+    try {
+      cozySynth.start();
+      refreshMusicBtn(true);
+    } catch (_) {
+      musicTip.classList.add("show");
+      refreshMusicBtn(false);
+    }
+  }
+
+  function pauseAllMusic() {
+    if (!bgm.paused) bgm.pause();
+    cozySynth.stop();
+    refreshMusicBtn(false);
+  }
+
+  musicBtn.addEventListener("click", () => {
+    if (playingMusic) pauseAllMusic();
+    else ensureMusicPlay();
+  });
+
+  window.addEventListener("load", () => {
+    ensureMusicPlay().then(() => {
+      if (!playingMusic) musicTip.classList.add("show");
+    });
+  });
+
+  // 3. 信纸叠放
+  const envelope = document.getElementById("envelope");
+  const intro = document.getElementById("intro");
+  const letterStage = document.getElementById("letterStage");
+  const paperPile = document.getElementById("paperPile");
+  const sendToBackBtn = document.getElementById("sendToBackBtn");
+  const bringBackBtn = document.getElementById("bringBackBtn");
+  const goEndingBtn = document.getElementById("goEndingBtn");
+
+  let pileOrder = [];
+  let cardElements = [];
+  let isShufflingPile = false;
+
+  function buildPaperPile() {
+    paperPile.innerHTML = "";
+    pileOrder = LETTER_PAGES.map((_, idx) => idx);
+    cardElements = LETTER_PAGES.map((page, idx) => {
+      const card = document.createElement("article");
+      card.className = "letter-card";
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      meta.innerHTML = `<span>${page.label || `第 ${idx + 1} 张`}</span><span>${String(idx + 1).padStart(2, "0")} / ${String(LETTER_PAGES.length).padStart(2, "0")}</span>`;
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+      page.paragraphs.forEach((txt) => {
+        const p = document.createElement("p");
+        p.textContent = txt;
+        body.appendChild(p);
+      });
+
+      const sign = document.createElement("div");
+      sign.className = "card-sign";
+      sign.textContent = page.sign || "";
+
+      card.appendChild(meta);
+      card.appendChild(body);
+      card.appendChild(sign);
+      paperPile.appendChild(card);
+      return card;
+    });
+
+    layoutPileCards();
+  }
+
+  function layoutPileCards() {
+    const total = pileOrder.length;
+    pileOrder.forEach((pageIdx, stackPos) => {
+      const card = cardElements[pageIdx];
+      const depthFromBack = total - 1 - stackPos;
+      const offsetX = stackPos * 3.5;
+      const offsetY = stackPos * 4;
+      const tilt = stackPos === 0 ? 0 : (stackPos % 2 === 1 ? 0.7 : -0.5) * stackPos;
+      const scale = Math.max(0.94, 1 - stackPos * 0.018);
+
+      card.style.zIndex = String(20 + depthFromBack);
+      card.style.opacity = stackPos > 3 ? "0" : String(Math.max(0.65, 1 - stackPos * 0.12));
+      card.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) rotate(${tilt}deg) scale(${scale})`;
+      card.style.pointerEvents = stackPos === 0 ? "auto" : "none";
+    });
+  }
+
+  function sendTopCardToBack() {
+    if (isShufflingPile || pileOrder.length <= 1) return;
+    isShufflingPile = true;
+    const topCard = cardElements[pileOrder[0]];
+    topCard.classList.add("sending-back");
+
+    setTimeout(() => {
+      pileOrder.push(pileOrder.shift());
+      topCard.classList.remove("sending-back");
+      layoutPileCards();
+      isShufflingPile = false;
+    }, 340);
+  }
+
+  function pullLastCardToFront() {
+    if (isShufflingPile || pileOrder.length <= 1) return;
+    isShufflingPile = true;
+    const lastCard = cardElements[pileOrder[pileOrder.length - 1]];
+    pileOrder.unshift(pileOrder.pop());
+    lastCard.classList.add("pulling-front");
+    layoutPileCards();
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        lastCard.classList.remove("pulling-front");
+        setTimeout(() => { isShufflingPile = false; }, 420);
+      });
+    });
+  }
+
+  sendToBackBtn.addEventListener("click", sendTopCardToBack);
+  bringBackBtn.addEventListener("click", pullLastCardToFront);
+
+  let swipeStartX = 0;
+  paperPile.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    swipeStartX = e.clientX;
+  });
+
+  paperPile.addEventListener("pointerup", (e) => {
+    if (!swipeStartX) return;
+    const dx = e.clientX - swipeStartX;
+    swipeStartX = 0;
+    if (Math.abs(dx) > 55) {
+      if (dx > 0) sendTopCardToBack();
+      else pullLastCardToFront();
+    }
+  });
+
+  // 4. 28 张照片绕柱旋转
+  const surprise = document.getElementById("surprise");
+  const pillarBox = document.getElementById("pillarBox");
+  const spinStatus = document.getElementById("spinStatus");
+  const cylinderWindow = document.getElementById("cylinderWindow");
+  const cylinderDrum = document.getElementById("cylinderDrum");
+  const spinLeftBtn = document.getElementById("spinLeftBtn");
+  const spinRightBtn = document.getElementById("spinRightBtn");
+  const inspectPhotoBtn = document.getElementById("inspectPhotoBtn");
+  const newYearEl = document.getElementById("newYear");
+  const againBtn = document.getElementById("againBtn");
+
+  const photoCount = MEMORY_PHOTOS.length;
+  const stepDeg = 360 / photoCount;
+  let drumIndex = 0;
+  let drumAngle = 0;
+  let isHovered = false;
+  let isDraggingDrum = false;
+  let dragOriginX = 0;
+  let dragOriginAngle = 0;
+  let autoSpinTimer = null;
+  let lightboxOpen = false;
+
+  function getCylinderMetrics() {
+    const vw = window.innerWidth;
+    const cardW = Math.round(Math.max(84, Math.min(112, vw * 0.24)));
+    const gap = Math.round(cardW * 0.12) + 6;
+    const spacing = cardW + gap;
+    const r = Math.max(260, (photoCount * spacing) / (2 * Math.PI));
+    const cardH = Math.round(cardW * 1.34);
+    const perspective = Math.round(Math.max(1100, r * 2.4));
+    return { cardW, cardH, r, perspective };
+  }
+
+  function buildCylinderCards() {
+    cylinderDrum.innerHTML = "";
+    const { cardW, cardH, r, perspective } = getCylinderMetrics();
+
+    cylinderWindow.style.perspective = perspective + "px";
+    cylinderDrum.style.setProperty("--card-w", cardW + "px");
+    cylinderDrum.style.setProperty("--card-h", cardH + "px");
+
+    MEMORY_PHOTOS.forEach((item, idx) => {
+      const panel = document.createElement("figure");
+      panel.className = "drum-panel";
+      panel.style.transform = `rotateY(${idx * stepDeg}deg) translateZ(${r}px)`;
+
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = item.caption || `回忆 ${idx + 1}`;
+      img.loading = "lazy";
+      img.onerror = () => {
+        if (item.fallback && img.src !== item.fallback) img.src = item.fallback;
+      };
+
+      const cap = document.createElement("figcaption");
+      cap.textContent = item.caption || `第 ${idx + 1} 张`;
+
+      panel.appendChild(img);
+      panel.appendChild(cap);
+      panel.addEventListener("click", () => {
+        if (!isDraggingDrum) openLightboxAt(idx);
+      });
+      cylinderDrum.appendChild(panel);
+    });
+
+    syncDrumTransform();
+    updateSpinStatus();
+  }
+
+  function getActivePhotoIndex() {
+    return (((-Math.round(drumAngle / stepDeg)) % photoCount) + photoCount) % photoCount;
+  }
+
+  function syncDrumTransform() {
+    const { r } = getCylinderMetrics();
+    cylinderDrum.style.transform = `translateZ(${-r}px) rotateY(${drumAngle}deg)`;
+  }
+
+  function updateSpinStatus() {
+    const activeNum = getActivePhotoIndex() + 1;
+    const counter = `${String(activeNum).padStart(2, "0")} / ${String(photoCount).padStart(2, "0")}`;
+
+    if (lightboxOpen) spinStatus.textContent = `已暂停 · 仔细查看中 · ${counter}`;
+    else if (isDraggingDrum) spinStatus.textContent = `手动转动中 · ${counter}`;
+    else if (isHovered) spinStatus.textContent = `已悬停 · 点击可仔细看 · ${counter}`;
+    else spinStatus.textContent = `自动缓缓转动中 · ${counter}`;
+  }
+
+  function stepDrum(delta) {
+    drumIndex += delta;
+    drumAngle = -drumIndex * stepDeg;
+    cylinderDrum.classList.remove("manual-drag");
+    syncDrumTransform();
+    updateSpinStatus();
+  }
+
+  function startAutoSpin() {
+    stopAutoSpin();
+    autoSpinTimer = setInterval(() => {
+      if (!isHovered && !isDraggingDrum && !lightboxOpen && surprise.classList.contains("show")) {
+        stepDrum(1);
+      }
+    }, 2200);
+  }
+
+  function stopAutoSpin() {
+    if (autoSpinTimer) { clearInterval(autoSpinTimer); autoSpinTimer = null; }
+  }
+
+  pillarBox.addEventListener("pointerenter", () => {
+    isHovered = true;
+    updateSpinStatus();
+  });
+
+  pillarBox.addEventListener("pointerleave", () => {
+    isHovered = false;
+    updateSpinStatus();
+  });
+
+  cylinderWindow.addEventListener("pointerdown", (e) => {
+    isDraggingDrum = true;
+    dragOriginX = e.clientX;
+    dragOriginAngle = drumAngle;
+    cylinderDrum.classList.add("manual-drag");
+    cylinderWindow.setPointerCapture(e.pointerId);
+    updateSpinStatus();
+  });
+
+  cylinderWindow.addEventListener("pointermove", (e) => {
+    if (!isDraggingDrum) return;
+    drumAngle = dragOriginAngle + (e.clientX - dragOriginX) * 0.42;
+    syncDrumTransform();
+    updateSpinStatus();
+  });
+
+  function finishDrumDrag() {
+    if (!isDraggingDrum) return;
+    isDraggingDrum = false;
+    cylinderDrum.classList.remove("manual-drag");
+    drumIndex = Math.round(-drumAngle / stepDeg);
+    drumAngle = -drumIndex * stepDeg;
+    syncDrumTransform();
+    updateSpinStatus();
+  }
+
+  cylinderWindow.addEventListener("pointerup", finishDrumDrag);
+  cylinderWindow.addEventListener("pointercancel", finishDrumDrag);
+
+  spinLeftBtn.addEventListener("click", () => stepDrum(-1));
+  spinRightBtn.addEventListener("click", () => stepDrum(1));
+
+  window.addEventListener("resize", () => {
+    if (surprise.classList.contains("show")) buildCylinderCards();
+  });
+
+  const photoLightbox = document.getElementById("photoLightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const lightboxNote = document.getElementById("lightboxNote");
+  const lbPrevBtn = document.getElementById("lbPrevBtn");
+  const lbNextBtn = document.getElementById("lbNextBtn");
+  const lbCloseBtn = document.getElementById("lbCloseBtn");
+  let lightboxIndex = 0;
+
+  function renderLightbox() {
+    const photo = MEMORY_PHOTOS[lightboxIndex];
+    if (!photo) return;
+    lightboxImg.onerror = () => {
+      if (photo.fallback && lightboxImg.src !== photo.fallback) lightboxImg.src = photo.fallback;
+    };
+    lightboxImg.src = photo.src;
+    lightboxImg.alt = photo.caption || "";
+    lightboxCaption.textContent = `${photo.caption || "回忆照片"}（${String(lightboxIndex + 1).padStart(2, "0")} / ${String(photoCount).padStart(2, "0")}）`;
+    lightboxNote.textContent = photo.note || "";
+  }
+
+  function openLightboxAt(idx) {
+    lightboxIndex = ((idx % photoCount) + photoCount) % photoCount;
+    renderLightbox();
+    lightboxOpen = true;
+    photoLightbox.classList.add("open");
+    updateSpinStatus();
+  }
+
+  function closeLightbox() {
+    lightboxOpen = false;
+    photoLightbox.classList.remove("open");
+    updateSpinStatus();
+  }
+
+  inspectPhotoBtn.addEventListener("click", () => openLightboxAt(getActivePhotoIndex()));
+  lbPrevBtn.addEventListener("click", () => {
+    lightboxIndex = (lightboxIndex - 1 + photoCount) % photoCount;
+    renderLightbox();
+  });
+  lbNextBtn.addEventListener("click", () => {
+    lightboxIndex = (lightboxIndex + 1) % photoCount;
+    renderLightbox();
+  });
+  lbCloseBtn.addEventListener("click", closeLightbox);
+  photoLightbox.addEventListener("click", (e) => {
+    if (e.target === photoLightbox) closeLightbox();
+  });
+
+  // 5. 流程跳转
+  let greetingTimers = [];
+
+  function clearGreetingTimers() {
+    greetingTimers.forEach(id => clearTimeout(id));
+    greetingTimers = [];
+  }
+
+  function revealNewYear() {
+    clearGreetingTimers();
+    newYearEl.innerHTML = "";
+    Array.from(GREETING_TEXT).forEach((ch, idx) => {
+      const span = document.createElement("span");
+      span.className = "ny-glyph";
+      span.textContent = ch;
+      newYearEl.appendChild(span);
+      const t = setTimeout(() => span.classList.add("show"), 360 + idx * 380);
+      greetingTimers.push(t);
+    });
+  }
+
+  function openSurprise() {
+    letterStage.classList.add("leaving");
+    setTimeout(() => {
+      letterStage.classList.remove("show", "leaving");
+      buildCylinderCards();
+      surprise.classList.add("show");
+      startAutoSpin();
+      updateSpinStatus();
+      revealNewYear();
+    }, 450);
+  }
+
+  goEndingBtn.addEventListener("click", openSurprise);
+
+  envelope.addEventListener("click", () => {
+    ensureMusicPlay();
+    envelope.classList.add("opening");
+    setTimeout(() => {
+      intro.classList.add("leaving");
+      buildPaperPile();
+      letterStage.classList.remove("leaving");
+      letterStage.classList.add("show");
+    }, 600);
+  });
+
+  envelope.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      envelope.click();
+    }
+  });
+
+  againBtn.addEventListener("click", () => {
+    clearGreetingTimers();
+    stopAutoSpin();
+    closeLightbox();
+    drumIndex = 0;
+    drumAngle = 0;
+    surprise.classList.remove("show");
+    newYearEl.innerHTML = "";
+    envelope.classList.remove("opening");
+    intro.classList.remove("leaving");
+    letterStage.classList.remove("show");
+    pileOrder = [];
+    cardElements = [];
+    paperPile.innerHTML = "";
+  });
+</script>
+</body>
+</html>
